@@ -78,7 +78,7 @@ The goal of CareerCoach AI is to make career development more accessible by comb
 
 **Suhani Gajipara**
 
-Computer Engineering Student | Aspiring Data Scientist
+Computer Science and Engineering Student | Aspiring Data Scientist
 
 [GitHub Profile](https://github.com/SuhaniGajipara)
 
