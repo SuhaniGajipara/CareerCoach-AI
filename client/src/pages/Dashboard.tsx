@@ -97,7 +97,7 @@ export default function Dashboard() {
       >
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 text-indigo-700 text-sm font-medium border border-indigo-100">
           <Sparkles size={14} />
-          Powered by GPT-5 & Advanced Voice AI
+          Powered by AI & Advanced Voice AI
         </div>
       </motion.div>
     </div>

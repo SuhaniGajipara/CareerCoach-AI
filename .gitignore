@@ -1,6 +1,30 @@
-node_modules
-dist
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+build/
+coverage/
+
+# Local files
+.local/
+
+# Python files
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# System files
 .DS_Store
-server/public
+Thumbs.db
+
+# Existing project rules
+server/public/
 vite.config.ts.*
 *.tar.gz

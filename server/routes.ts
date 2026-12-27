@@ -5,7 +5,11 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import { registerAudioRoutes } from "./replit_integrations/audio";
 import { setupAuth } from "./auth"; // We will create this
-import { openai } from "./replit_integrations/audio"; // Reuse openai client
+import Groq from "groq-sdk";
+
+const groq = new Groq({
+  apiKey: process.env.GROQ_API_KEY!,
+});
 
 export async function registerRoutes(
   httpServer: Server,
@@ -31,17 +35,49 @@ export async function registerRoutes(
       
       let analysis = null;
       if (input.analyze) {
-        // Simple analysis via OpenAI
-        const completion = await openai.chat.completions.create({
-          model: "gpt-5.1",
-          messages: [
-            { role: "system", content: "You are an expert resume analyst. Analyze the following resume and return a JSON object with: summary (string), strengths (string array), weaknesses (string array), suggestions (string array)." },
-            { role: "user", content: input.content }
-          ],
-          response_format: { type: "json_object" },
-        });
-        analysis = JSON.parse(completion.choices[0].message.content || "{}");
-      }
+  const prompt = `
+You are an expert resume analyst.
+
+Analyze the resume below and respond ONLY in valid JSON with this structure:
+{
+  "summary": string,
+  "strengths": string[],
+  "weaknesses": string[],
+  "suggestions": string[]
+}
+
+Resume:
+${input.content}
+`;
+
+const response = await groq.chat.completions.create({
+  model: "llama-3.1-8b-instant", // fast + free
+  messages: [
+    {
+      role: "system",
+      content: "You are an expert resume analyst. Always respond only in valid JSON."
+    },
+    {
+      role: "user",
+      content: prompt
+    }
+  ],
+  temperature: 0.7,
+});
+  const text = response.choices[0]?.message?.content || "";
+
+  try {
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    analysis = jsonMatch ? JSON.parse(jsonMatch[0]) : null;
+  } catch {
+    analysis = {
+      summary: "Could not parse AI response.",
+      strengths: [],
+      weaknesses: [],
+      suggestions: []
+    };
+  }
+}
 
       const resume = await storage.createResume({
         title: input.title,
